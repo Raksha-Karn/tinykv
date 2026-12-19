@@ -1,18 +1,25 @@
 import asyncio
-from resp import parse_command
+from resp import parse_command, ProtocolError, encode_error
 from commands import execute_command
 
 async def handle_client(reader, writer):
     try:
         buffer = bytearray()
         while True:
-            if await reader.read(65536):
-                break
             chunk = await reader.read(4096)
+
+            if not chunk:
+                break
+
             buffer.extend(chunk)
 
             while True:
-                message = parse_command(buffer)
+                try:
+                    message = parse_command(buffer)
+                except ProtocolError:
+                    writer.write(encode_error("Cannot be parsed"))
+                    await writer.drain()
+                    return
 
                 if message is None:
                     break
