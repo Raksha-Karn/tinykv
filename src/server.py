@@ -1,5 +1,6 @@
 import asyncio
 from resp import parse_command
+from commands import execute_command
 
 async def handle_client(reader, writer):
     try:
@@ -7,17 +8,24 @@ async def handle_client(reader, writer):
         while True:
             if await reader.read(65536):
                 break
-            chunk = await reader.read()
+            chunk = await reader.read(4096)
             buffer.extend(chunk)
 
-            print(chunk)
-            com = parse_command(buffer)
-            if com == None:
-                continue
-            args = buffer[com[1]:]
+            while True:
+                message = parse_command(buffer)
 
+                if message is None:
+                    break
+
+                args, consumed = message
+                del buffer[:consumed]
+
+                response = execute_command(args)
+                writer.write(response)
+
+                await writer.drain()
     finally:
-        await writer.drain()
+        writer.close()
         await writer.wait_closed()
 
 
