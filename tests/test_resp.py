@@ -4,8 +4,6 @@ import sys
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from src.resp import parse_command, encode_bulk, encode_error, encode_integer, encode_simple, ProtocolError
 
-def test_encode_simple_string():
-    assert encode_simple("PING") == b"+PONG\r\n"
 
 def test_encode_simple_string():
     assert encode_simple("PONG") == b"+PONG\r\n"
