@@ -1,15 +1,23 @@
 import asyncio
+from resp import parse_command
 
 async def handle_client(reader, writer):
     try:
+        buffer = bytearray()
         while True:
-            data = await reader.readline()
-
-            if not data:
+            if await reader.read(65536):
                 break
-            print(data)
+            chunk = await reader.read()
+            buffer.extend(chunk)
+
+            print(chunk)
+            com = parse_command(buffer)
+            if com == None:
+                continue
+            args = buffer[com[1]:]
+
     finally:
-        writer.close()
+        await writer.drain()
         await writer.wait_closed()
 
 
