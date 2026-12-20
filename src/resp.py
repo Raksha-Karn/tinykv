@@ -1,3 +1,6 @@
+MAX_BULK_LEN = 1024 * 1024
+MAX_ARGS = 128
+
 class ProtocolError(Exception):
     pass
 
@@ -29,8 +32,10 @@ def parse_command(buf: bytes) -> tuple[list[bytes], int] | None:
 
     if not header[1:].isdigit():
         raise ProtocolError("Invalid command array")
-    
+
     count = int(header[1:])
+    if (count > MAX_ARGS):
+        raise ProtocolError("Too many arguments")
 
     args = []
     for _ in range(count):
@@ -40,6 +45,7 @@ def parse_command(buf: bytes) -> tuple[list[bytes], int] | None:
             return None
         
         header, pos = result
+
         if not header.startswith(b"$"):
             raise ProtocolError("Expected bulk string")
 
@@ -47,6 +53,8 @@ def parse_command(buf: bytes) -> tuple[list[bytes], int] | None:
             raise ProtocolError("Invalid command array")
 
         length = int(header[1:])
+        if (length > MAX_BULK_LEN):
+            raise ProtocolError("Bulk string too large")
         
         end = pos + length
         if len(buf) < end + 2:
