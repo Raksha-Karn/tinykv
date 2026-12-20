@@ -18,6 +18,16 @@ def test_encode_integer():
     assert encode_integer(1) == b":1\r\n"
 
 
+def test_encode_error_with_newline():
+    with pytest.raises(ValueError):
+        encode_error("ERR invalid\r\ncommand")
+
+
+def test_encode_error_with_carriage_return():
+    with pytest.raises(ValueError):
+        encode_error("ERR invalid\rcommand")
+
+
 def test_encode_error():
     assert encode_error("ERR unknown command") == b"-ERR unknown command\r\n"
 
