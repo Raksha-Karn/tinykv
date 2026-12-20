@@ -1,5 +1,6 @@
 MAX_BULK_LEN = 1024 * 1024
 MAX_ARGS = 128
+MAX_HEADER_LEN = 32
 
 class ProtocolError(Exception):
     pass
@@ -9,7 +10,12 @@ def read_line(buf, pos):
     end = buf.find(b"\r\n", pos)
 
     if end == -1:
+        if (len(buf) - pos > MAX_HEADER_LEN):
+            raise ProtocolError("Header too long")
         return None
+
+    if end - pos > MAX_HEADER_LEN:
+        raise ProtocolError("Header too long")
     
     line = buf[pos:end]
     
@@ -19,6 +25,9 @@ def parse_command(buf: bytes) -> tuple[list[bytes], int] | None:
     if len(buf) == 0:
         return None
     
+    if buf[0:1] != b"*":
+        raise ProtocolError("Expected RESP Array")
+    
     pos = 0
     result = read_line(buf, pos)
 
@@ -26,9 +35,6 @@ def parse_command(buf: bytes) -> tuple[list[bytes], int] | None:
         return None
     
     header, pos = result
-
-    if not header.startswith(b"*"):
-        raise ProtocolError("Expected RESP Array")
 
     if not header[1:].isdigit():
         raise ProtocolError("Invalid command array")
