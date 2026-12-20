@@ -80,10 +80,14 @@ def encode_bulk(data: bytes | None) -> bytes:
     return b"$" + str(len(data)).encode() + b"\r\n" + data + b"\r\n"
 
 def encode_error(data: str) -> bytes:
+    if "\r" in data or "\n" in data:
+        raise ValueError("Invalid data format")
     return b"-" + data.encode() + b"\r\n"
 
 def encode_integer(data: int) -> bytes:
     return b":" + str(data).encode() + b"\r\n"
 
 def encode_simple(data: str) -> bytes:
+    if "\r" in data or "\n" in data:
+        raise ValueError("Invalid data format")
     return b"+" + data.encode() + b"\r\n"
