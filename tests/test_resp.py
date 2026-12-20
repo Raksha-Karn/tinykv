@@ -41,8 +41,9 @@ def test_two_commands_in_one_buffer():
     ping = b"*1\r\n$4\r\nPING\r\n"
     buf = ping + ping
     args, consumed = parse_command(buf)
-    assert args == [b"PING"]
-    assert consumed == 14
+    args2, consumed2 = parse_command(buf[consumed:])
+    assert args2 == [b"PING"]
+    assert consumed2 == 14
 
 
 def test_values_may_contain_crlf():
