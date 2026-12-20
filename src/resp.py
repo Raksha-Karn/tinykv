@@ -45,7 +45,7 @@ def parse_command(buf: bytes) -> tuple[list[bytes], int] | None:
 
         if not header[1:].isdigit():
             raise ProtocolError("Invalid command array")
-            
+
         length = int(header[1:])
         
         end = pos + length
@@ -61,14 +61,15 @@ def parse_command(buf: bytes) -> tuple[list[bytes], int] | None:
     return args, pos
 
 def encode_bulk(data: bytes | None) -> bytes:
-    pass
+    if data is None:
+        return b"$-1\r\n"
+    return b"$" + str(len(data)).encode() + b"\r\n" + data + b"\r\n"
 
 def encode_error(data: str) -> bytes:
-    pass
+    return b"-" + data.encode() + b"\r\n"
 
 def encode_integer(data: int) -> bytes:
-    pass
+    return b":" + str(data).encode() + b"\r\n"
 
 def encode_simple(data: str) -> bytes:
-    if data == b"PING":
-        return b"PONG"
+    return b"+" + data.encode() + b"\r\n"
