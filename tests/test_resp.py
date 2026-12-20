@@ -62,3 +62,27 @@ def test_non_numeric_length_is_an_error():
 def test_huge_length_is_rejected():
     with pytest.raises(ProtocolError):
         parse_command(b"*1\r\n$9999999999\r\n")
+
+def test_invalid_first_byte():
+    with pytest.raises(ProtocolError):
+        parse_command(b"hello")
+
+
+def test_long_incomplete_header():
+    with pytest.raises(ProtocolError):
+        parse_command(b"*" + b"9" * 33)
+
+
+def test_long_bulk_header():
+    with pytest.raises(ProtocolError):
+        parse_command(b"*1\r\n$" + b"9" * 33)
+
+
+def test_incomplete_valid_header():
+    assert parse_command(b"*1") is None
+
+
+def test_parse_ping():
+    assert parse_command(
+        b"*1\r\n$4\r\nPING\r\n"
+    ) == ([b"PING"], 14)
